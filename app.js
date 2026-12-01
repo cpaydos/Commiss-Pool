@@ -1,5 +1,5 @@
 const DATA=window.POOL_DATA;
-const staticHistoryScores=Object.assign({},DATA.history?.[1]?.scores||{},DATA.history?.[2]?.scores||{},DATA.history?.[3]?.scores||{},DATA.history?.[4]?.scores||{},DATA.history?.[5]?.scores||{},DATA.history?.[6]?.scores||{},DATA.history?.[7]?.scores||{},DATA.history?.[8]?.scores||{},DATA.history?.[9]?.scores||{},DATA.history?.[10]?.scores||{},DATA.history?.[11]?.scores||{});
+const staticHistoryScores=Object.assign({},DATA.history?.[1]?.scores||{},DATA.history?.[2]?.scores||{},DATA.history?.[3]?.scores||{},DATA.history?.[4]?.scores||{},DATA.history?.[5]?.scores||{},DATA.history?.[6]?.scores||{},DATA.history?.[7]?.scores||{},DATA.history?.[8]?.scores||{},DATA.history?.[9]?.scores||{},DATA.history?.[10]?.scores||{},DATA.history?.[11]?.scores||{},DATA.history?.[12]?.scores||{});
 const state={scores:{},historyScores:staticHistoryScores,lastUpdated:null,overallView:'second'};
 const PAYOUTS={weekly:2500,half:[['Most Wins',1800],['2nd Place',1370],['3rd Place',1000],['47th Place – Alpha Sort',650],['Last Place',650],['1st Back-to-Back 0’s',650],['Bonus',3000]]};
 const REMOVED_ENTRY_IDS=new Set([104]);
@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const favoriteOf=g=>g.favorite;
 const gameById=Object.fromEntries(DATA.games.map(g=>[g.id,g]));
-const SEASON={currentWeek:12,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11]};
+const SEASON={currentWeek:13,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11,12]};
 const aliases={
   'MIDD TENN':'MIDDLE TENNESSEE','MIAMI (FL)':'MIAMI','SAN JOSE ST':'SAN JOSE STATE','EASTERN MICH':'EASTERN MICHIGAN','BOISE ST':'BOISE STATE','NORTH DAKOTA ST':'NORTH DAKOTA STATE','KANSAS ST':'KANSAS STATE','OKLAHOMA ST':'OKLAHOMA STATE','OREGON ST':'OREGON STATE','ARIZONA ST':'ARIZONA STATE','GEORGIA ST':'GEORGIA STATE','WASHINGTON ST':'WASHINGTON STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','APP ST':'APPALACHIAN STATE','SOUTH FLORIDA':'SOUTH FLORIDA','FLORIDA ATLANTIC':'FLORIDA ATLANTIC','SAM HOUSTON':'SAM HOUSTON','OLD DOMINION':'OLD DOMINION','UCF':'UCF','UTSA':'UTSA','UL-MONROE':'UL MONROE','SAN DIEGO ST':'SAN DIEGO STATE','FRESNO ST':'FRESNO STATE','BOSTON COLLEGE':'BOSTON COLLEGE','FIU':'FLORIDA INTERNATIONAL','PITT':'PITTSBURGH','UCONN':'CONNECTICUT','PENN ST':'PENN STATE','MISSISSIPPI ST':'MISSISSIPPI STATE','SACRAMENTO ST':'SACRAMENTO STATE','JACKSONVILLE ST':'JACKSONVILLE STATE','GEORGIA ST':'GEORGIA STATE','FRESNO ST':'FRESNO STATE','HAWAII':'HAWAI’I','NEW MEXICO ST':'NEW MEXICO STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','UCF':'CENTRAL FLORIDA','UAB':'UAB','UCF':'UCF','UCLA':'UCLA','USC':'USC'
 };
@@ -52,7 +52,8 @@ const POINTS_BY_WEEK={
   3:{'CASPER':500,'DOE LANE BOYZ':500,'LOLO THE MILF':500,'PETER THE GOOD':500,'SEAL WITH IT':325,'SOUTHIE BOYS':500,'THE HORSE':325},
   4:{'AIDEN BRADY':278,'BARTLES & JAMES':278,'BIG K':278,'DOIN WORK':278,'FAST EDDIE':278,'FLANSAM':278,'M & M BOYS':278,'PAPA EAGLE':278,'SNAKE BEAR':278},
   5:{'ANGRY BEAVERS':417,'B&M':417,'SLIME PIGS':417,'SLOPPY STEAKS':417,'THE FUTURE CHAMP':417,'TOMMY PO':417},
-  6:{'HONK SHOE':1250,'YETI':1250}
+  6:{'HONK SHOE':1250,'YETI':1250},
+  12:{'BOX TO WIRE':833,'JETMAN':833,'TOMMY B':833}
 };
 function pointsForEntryName(name,week){
   const map=POINTS_BY_WEEK[week]||{};
@@ -60,7 +61,8 @@ function pointsForEntryName(name,week){
   const weekly=key?(Number(map[key])||0):(()=>{const winners=DATA.history?.[week]?.payoutRecord?.winners||[];const winner=winners.find(x=>norm(x.name)===norm(name));return Number(winner?.amount)||0})();
   const bonus=DATA.history?.[week]?.bonusPayoutRecord;
   const bonusAmount=bonus&&norm(bonus.winnerName)===norm(name)?Number(bonus.amount)||0:0;
-  return weekly+bonusAmount;
+  const b2b=(DATA.history?.[week]?.payoutOverrides?.backToBackZero||[]).find(x=>norm(x.name)===norm(name));
+  return weekly+bonusAmount+(Number(b2b?.amount)||0);
 }
 function pointsWeeksForView(view){
   return view==='first'?[1,2,3,4,5,6,7,8,9]:view==='second'?[10,11,12,13,14,15,16,17,18]:view==='season'?[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]:[Number(view.replace('week',''))];
@@ -95,8 +97,8 @@ function openPointsBreakdown(entryId,view){
   const placement=(view==='first'||view==='season')?firstHalfPlacementAward(e.name):null;
   const total=contributions.reduce((sum,x)=>sum+x.points,0)+(placement?.amount||0);
   const viewLabel=view==='first'?'First Half':view==='second'?'Second Half':view==='season'?'Overall':`Week ${Number(view.slice(4))}`;
-  const backToBackOverrides=DATA.history?.[3]?.payoutOverrides?.backToBackZero||[];
-  $('modalContent').innerHTML=`<div class="detail-header"><h2>${esc(e.name)}</h2><div class="detail-record">${total.toLocaleString()} points</div><div class="entry-meta">${viewLabel} breakdown · tap a week to see what contributed</div></div><div class="points-breakdown">${contributions.map(x=>{const override=x.week===3&&backToBackOverrides.find(o=>Number(o.id)===Number(e.id));const isBackToBack=Boolean(override);const label=isBackToBack?'Back-to-Back 0’s bonus':'Weekly 4–0 bounty';return `<div class="pick-detail points-breakdown-row"><div><div class="pick-main">Week ${x.week} · ${label}</div><div class="pick-sub">${isBackToBack?'Back-to-Back 0’s prize':'Weekly winner'} · $${x.points.toLocaleString()} won</div></div><strong>${x.points.toLocaleString()} <span class="points-dollar">points</span></strong></div>`}).join('')}${placement?`<div class="pick-detail points-breakdown-row"><div><div class="pick-main">First-Half ${esc(placement.label)} Award</div><div class="pick-sub">Official first-half placement payout</div></div><strong>${placement.amount.toLocaleString()} <span class="points-dollar">points</span></strong></div>`:''}</div><div class="payout-note">Total: <strong>${total.toLocaleString()} points</strong>. Includes weekly awards, the recorded survivor bonus, and any first-half placement award. Weekly values follow the official points sheet.</div>`;
+  const backToBackOverrides=weeks.flatMap(w=>(DATA.history?.[w]?.payoutOverrides?.backToBackZero||[]).map(o=>({...o,week:w})));
+  $('modalContent').innerHTML=`<div class="detail-header"><h2>${esc(e.name)}</h2><div class="detail-record">${total.toLocaleString()} points</div><div class="entry-meta">${viewLabel} breakdown · tap a week to see what contributed</div></div><div class="points-breakdown">${contributions.map(x=>{const override=backToBackOverrides.find(o=>Number(o.id)===Number(e.id)&&o.week===x.week);const isBackToBack=Boolean(override);const label=isBackToBack?'Back-to-Back 0’s bonus':'Weekly 4–0 bounty';return `<div class="pick-detail points-breakdown-row"><div><div class="pick-main">Week ${x.week} · ${label}</div><div class="pick-sub">${isBackToBack?'Back-to-Back 0’s prize':'Weekly winner'} · $${x.points.toLocaleString()} won</div></div><strong>${x.points.toLocaleString()} <span class="points-dollar">points</span></strong></div>`}).join('')}${placement?`<div class="pick-detail points-breakdown-row"><div><div class="pick-main">First-Half ${esc(placement.label)} Award</div><div class="pick-sub">Official first-half placement payout</div></div><strong>${placement.amount.toLocaleString()} <span class="points-dollar">points</span></strong></div>`:''}</div><div class="payout-note">Total: <strong>${total.toLocaleString()} points</strong>. Includes weekly awards, the recorded survivor bonus, and any first-half placement award. Weekly values follow the official points sheet.</div>`;
   $('entryModal').classList.remove('hidden');
 }
 function renderPoints(){
@@ -120,7 +122,7 @@ function renderPoints(){
 function renderPayouts(){
   $('payoutSummary').innerHTML=`<div class="payout-stat"><strong>${PAYOUTS.weekly.toLocaleString()}</strong><span>Weekly bounty</span></div><div class="payout-stat"><strong>${PAYOUTS.half.reduce((a,x)=>a+x[1],0).toLocaleString()}</strong><span>Half prizes</span></div><div class="payout-stat"><strong>${(PAYOUTS.weekly*18+PAYOUTS.half.reduce((a,x)=>a+x[1],0)*2).toLocaleString()}</strong><span>Listed prizes</span></div>`;
   const sel=$('payoutWeek'); if(sel){const selected=sel.value;const weeks=Array.from({length:SEASON.currentWeek},(_,i)=>i+1);const opts=weeks.map(w=>`<option value="${w}">Week ${w}${w<SEASON.currentWeek?' · Final':' · Current'}</option>`).join('');if(sel.innerHTML!==opts)sel.innerHTML=opts;if(selected && weeks.includes(Number(selected)))sel.value=selected;else sel.value=String(SEASON.currentWeek)}
-  const week=Number(sel?.value||1),rows=weekPayoutRows(week),fours=rows.filter(r=>Number(r.w)===4&&Number(r.l)===0); const override3=DATA.history?.[3]?.payoutOverrides?.backToBackZero||[];
+  const week=Number(sel?.value||1),rows=weekPayoutRows(week),fours=rows.filter(r=>Number(r.w)===4&&Number(r.l)===0); const override3=DATA.history?.[3]?.payoutOverrides?.backToBackZero||[]; const override12=DATA.history?.[12]?.payoutOverrides?.backToBackZero||[];
   if(!rows.length)$('weeklyPayout').innerHTML=`<div class="payout-row"><div><strong>Week ${week} bounty</strong><small>Results will appear once that week's picks are loaded.</small></div><strong>Pending</strong></div>`;
   else if(!fours.length)$('weeklyPayout').innerHTML=`<div class="payout-row"><div><strong>Week ${week} · Final</strong><small>No entries finished 4–0.</small></div><strong>0</strong></div>`;
   else{const frozen=DATA.history?.[week]?.payoutRecord;const amounts=new Map((frozen?.winners||[]).map(w=>[Number(w.id),Number(w.amount)||0]));const shareFor=r=>amounts.has(Number(r.id))?amounts.get(Number(r.id)):PAYOUTS.weekly/fours.length;const distributed=fours.reduce((sum,r)=>sum+shareFor(r),0);const remainder=Number(frozen?.unallocatedRemainder)||0;const money=n=>Number(n).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});$('weeklyPayout').innerHTML=`<div class="payout-row payout-highlight"><div><strong>Week ${week} · ${fours.length} ${fours.length===1?'winner':'winners'} at 4–0</strong><small>${money(distributed)} distributed${remainder?` · ${money(remainder)} undistributed after rounding down`:''}</small></div><strong>${money(distributed)}</strong></div>${fours.map(r=>`<div class="payout-row payout-entry" data-entry="${r.id}" data-week="${week}" role="button" tabindex="0"><div><strong>${esc(r.name)}</strong><small>Week ${week} record · Tap to view picks</small></div><strong>${money(shareFor(r))}</strong></div>`).join('')}` }
@@ -128,7 +130,7 @@ function renderPayouts(){
   $('weeklyPayout').querySelectorAll('.payout-entry').forEach(row=>row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}});
   const bonusAward=DATA.history?.[8]?.bonusPayoutRecord;
   const firstHalfAwardees={'Most Wins':'SLIME PIGS','2nd Place':'SPEED NOT ACCURACY','3rd Place':'SIZZLING FAJITAS','47th Place – Alpha Sort':'TOBINOLAS','Last Place':'SEAL WITH IT'};
-  $('halfPayouts').innerHTML=PAYOUTS.half.map(([name,amt])=>`<div class="payout-row"><div><strong>${esc(name)}</strong><small>${firstHalfAwardees[name]?`First half: ${esc(firstHalfAwardees[name])} · second-half award remains open`:'Per half · awarded in Weeks 1–9 and 10–18'}</small></div><strong>${amt.toLocaleString()}</strong></div>`).join('') + (bonusAward?`<div class="payout-row payout-highlight"><div><strong>First-Half Survivor Bonus · ${esc(bonusAward.winnerName)}</strong><small>Week 8 · Awarded</small></div><strong>${Number(bonusAward.amount).toLocaleString()}</strong></div>`:'') + (override3.length?`<div class="payout-row payout-highlight"><div><strong>Week 3 Back-to-Back 0’s · Split</strong><small>THE HORSE · $325 &nbsp;|&nbsp; SEAL WITH IT · $325</small></div><strong>$650</strong></div>`:'');
+  $('halfPayouts').innerHTML=PAYOUTS.half.map(([name,amt])=>`<div class="payout-row"><div><strong>${esc(name)}</strong><small>${firstHalfAwardees[name]?`First half: ${esc(firstHalfAwardees[name])} · second-half award remains open`:'Per half · awarded in Weeks 1–9 and 10–18'}</small></div><strong>${amt.toLocaleString()}</strong></div>`).join('') + (bonusAward?`<div class="payout-row payout-highlight"><div><strong>First-Half Survivor Bonus · ${esc(bonusAward.winnerName)}</strong><small>Week 8 · Awarded</small></div><strong>${Number(bonusAward.amount).toLocaleString()}</strong></div>`:'') + (override3.length?`<div class="payout-row payout-highlight"><div><strong>Week 3 Back-to-Back 0’s · Split</strong><small>THE HORSE · $325 &nbsp;|&nbsp; SEAL WITH IT · $325</small></div><strong>$650</strong></div>`:'') + (override12.length?`<div class="payout-row payout-highlight"><div><strong>Week 12 Back-to-Back 0’s · ${esc(override12[0].name)}</strong><small>Second Half · Awarded</small></div><strong>${Number(override12[0].amount).toLocaleString()}</strong></div>`:'');
 }
 function renderLeaderboard(){
   const q=$('search').value.toLowerCase(),f=$('statusFilter').value,favOnly=$('favoriteFilter').checked;
@@ -275,12 +277,21 @@ function renderBonus(){
     $('bonusAlive').textContent=`${aliveIds.size} alive`;
     $('bonusContext').textContent='Week 11 · Final · max favorite 8 points · 62 survivors';
     $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${e.bonus?.team?esc(e.bonus.team):'No bonus pick recorded'}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
-  }else if(week===12){
-    const eligibleIds=new Set(DATA.week12BonusEligibleIds||[]);
+  }else if(week===13){
+    const eligibleIds=new Set(DATA.week13BonusEligibleIds||[]);
     const arr=(DATA.entries||[]).filter(e=>eligibleIds.has(e.id)).sort((a,b)=>a.id-b.id);
     $('bonusAlive').textContent=`${arr.length} eligible`;
-    $('bonusContext').textContent='Week 12 · Current · max favorite 7 points · 62 survivors';
+    $('bonusContext').textContent='Week 13 · Current · max favorite 6 points · 59 survivors';
     $('bonusList').innerHTML=arr.map(e=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">Bonus pick not loaded</div></div></div><div class="alive">ELIGIBLE</div></div>`).join('');
+  }else if(week===12){
+    const h=DATA.history?.[12];
+    const eligibleIds=new Set(h?.bonusEligibleIdsEnteringWeek||[]);
+    const aliveIds=new Set(h?.bonusAliveIdsAfterWeek||[]);
+    const rowsById=new Map((h?.rows||[]).map(r=>[r.id,r]));
+    const arr=(h?.entries||[]).filter(e=>eligibleIds.has(e.id)).map(e=>({e,s:aliveIds.has(e.id)?'alive':'eliminated',row:rowsById.get(e.id)})).sort((a,b)=>order[a.s]-order[b.s]||a.e.id-b.e.id);
+    $('bonusAlive').textContent=`${aliveIds.size} alive`;
+    $('bonusContext').textContent='Week 12 · Final · max favorite 7 points';
+    $('bonusList').innerHTML=arr.map(({e,s,row})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${esc(e.bonus?.team||row?.bonus||'No bonus pick recorded')}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
   }else if(week===9){
     $('bonusAlive').textContent='Paused';
     $('bonusContext').textContent='Week 9 · No bonus picks · Returns Week 10';
