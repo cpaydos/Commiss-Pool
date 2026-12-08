@@ -1,5 +1,5 @@
 const DATA=window.POOL_DATA;
-const staticHistoryScores=Object.assign({},DATA.history?.[1]?.scores||{},DATA.history?.[2]?.scores||{},DATA.history?.[3]?.scores||{},DATA.history?.[4]?.scores||{},DATA.history?.[5]?.scores||{},DATA.history?.[6]?.scores||{},DATA.history?.[7]?.scores||{},DATA.history?.[8]?.scores||{},DATA.history?.[9]?.scores||{},DATA.history?.[10]?.scores||{},DATA.history?.[11]?.scores||{},DATA.history?.[12]?.scores||{});
+const staticHistoryScores=Object.assign({},DATA.history?.[1]?.scores||{},DATA.history?.[2]?.scores||{},DATA.history?.[3]?.scores||{},DATA.history?.[4]?.scores||{},DATA.history?.[5]?.scores||{},DATA.history?.[6]?.scores||{},DATA.history?.[7]?.scores||{},DATA.history?.[8]?.scores||{},DATA.history?.[9]?.scores||{},DATA.history?.[10]?.scores||{},DATA.history?.[11]?.scores||{},DATA.history?.[12]?.scores||{},DATA.history?.[13]?.scores||{});
 const state={scores:{},historyScores:staticHistoryScores,lastUpdated:null,overallView:'second'};
 const PAYOUTS={weekly:2500,half:[['Most Wins',1800],['2nd Place',1370],['3rd Place',1000],['47th Place – Alpha Sort',650],['Last Place',650],['1st Back-to-Back 0’s',650],['Bonus',3000]]};
 const REMOVED_ENTRY_IDS=new Set([104]);
@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const favoriteOf=g=>g.favorite;
 const gameById=Object.fromEntries(DATA.games.map(g=>[g.id,g]));
-const SEASON={currentWeek:13,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11,12]};
+const SEASON={currentWeek:14,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11,12,13]};
 const aliases={
   'MIDD TENN':'MIDDLE TENNESSEE','MIAMI (FL)':'MIAMI','SAN JOSE ST':'SAN JOSE STATE','EASTERN MICH':'EASTERN MICHIGAN','BOISE ST':'BOISE STATE','NORTH DAKOTA ST':'NORTH DAKOTA STATE','KANSAS ST':'KANSAS STATE','OKLAHOMA ST':'OKLAHOMA STATE','OREGON ST':'OREGON STATE','ARIZONA ST':'ARIZONA STATE','GEORGIA ST':'GEORGIA STATE','WASHINGTON ST':'WASHINGTON STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','APP ST':'APPALACHIAN STATE','SOUTH FLORIDA':'SOUTH FLORIDA','FLORIDA ATLANTIC':'FLORIDA ATLANTIC','SAM HOUSTON':'SAM HOUSTON','OLD DOMINION':'OLD DOMINION','UCF':'UCF','UTSA':'UTSA','UL-MONROE':'UL MONROE','SAN DIEGO ST':'SAN DIEGO STATE','FRESNO ST':'FRESNO STATE','BOSTON COLLEGE':'BOSTON COLLEGE','FIU':'FLORIDA INTERNATIONAL','PITT':'PITTSBURGH','UCONN':'CONNECTICUT','PENN ST':'PENN STATE','MISSISSIPPI ST':'MISSISSIPPI STATE','SACRAMENTO ST':'SACRAMENTO STATE','JACKSONVILLE ST':'JACKSONVILLE STATE','GEORGIA ST':'GEORGIA STATE','FRESNO ST':'FRESNO STATE','HAWAII':'HAWAI’I','NEW MEXICO ST':'NEW MEXICO STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','UCF':'CENTRAL FLORIDA','UAB':'UAB','UCF':'UCF','UCLA':'UCLA','USC':'USC'
 };
@@ -277,12 +277,20 @@ function renderBonus(){
     $('bonusAlive').textContent=`${aliveIds.size} alive`;
     $('bonusContext').textContent='Week 11 · Final · max favorite 8 points · 62 survivors';
     $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${e.bonus?.team?esc(e.bonus.team):'No bonus pick recorded'}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
-  }else if(week===13){
-    const eligibleIds=new Set(DATA.week13BonusEligibleIds||[]);
+  }else if(week===14){
+    const eligibleIds=new Set(DATA.week14BonusEligibleIds||[]);
     const arr=(DATA.entries||[]).filter(e=>eligibleIds.has(e.id)).sort((a,b)=>a.id-b.id);
     $('bonusAlive').textContent=`${arr.length} eligible`;
-    $('bonusContext').textContent='Week 13 · Current · max favorite 6 points · 59 survivors';
+    $('bonusContext').textContent='Week 14 · Current · max favorite 5 points · 40 survivors';
     $('bonusList').innerHTML=arr.map(e=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">Bonus pick not loaded</div></div></div><div class="alive">ELIGIBLE</div></div>`).join('');
+  }else if(week===13){
+    const h=DATA.history?.[13];
+    const eligibleIds=new Set(h?.bonusEligibleIdsEnteringWeek||[]);
+    const aliveIds=new Set(h?.bonusAliveIdsAfterWeek||[]);
+    const arr=(h?.entries||[]).filter(e=>eligibleIds.has(e.id)).map(e=>({e,s:aliveIds.has(e.id)?'alive':'eliminated'})).sort((a,b)=>a.e.id-b.e.id);
+    $('bonusAlive').textContent=`${aliveIds.size} alive`;
+    $('bonusContext').textContent='Week 13 · Final · max favorite 6 points';
+    $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${esc(e.bonus?.team||'No bonus pick recorded')}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
   }else if(week===12){
     const h=DATA.history?.[12];
     const eligibleIds=new Set(h?.bonusEligibleIdsEnteringWeek||[]);
