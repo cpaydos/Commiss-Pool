@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const favoriteOf=g=>g.favorite;
 const gameById=Object.fromEntries(DATA.games.map(g=>[g.id,g]));
-const SEASON={currentWeek:14,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11,12,13]};
+const SEASON={currentWeek:15,firstHalf:[1,2,3,4,5,6,7,8,9],secondHalf:[10,11,12,13,14,15,16,17,18],lockedWeeks:[1,2,3,4,5,6,7,8,9,10,11,12,13,14]};
 const aliases={
   'MIDD TENN':'MIDDLE TENNESSEE','MIAMI (FL)':'MIAMI','SAN JOSE ST':'SAN JOSE STATE','EASTERN MICH':'EASTERN MICHIGAN','BOISE ST':'BOISE STATE','NORTH DAKOTA ST':'NORTH DAKOTA STATE','KANSAS ST':'KANSAS STATE','OKLAHOMA ST':'OKLAHOMA STATE','OREGON ST':'OREGON STATE','ARIZONA ST':'ARIZONA STATE','GEORGIA ST':'GEORGIA STATE','WASHINGTON ST':'WASHINGTON STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','APP ST':'APPALACHIAN STATE','SOUTH FLORIDA':'SOUTH FLORIDA','FLORIDA ATLANTIC':'FLORIDA ATLANTIC','SAM HOUSTON':'SAM HOUSTON','OLD DOMINION':'OLD DOMINION','UCF':'UCF','UTSA':'UTSA','UL-MONROE':'UL MONROE','SAN DIEGO ST':'SAN DIEGO STATE','FRESNO ST':'FRESNO STATE','BOSTON COLLEGE':'BOSTON COLLEGE','FIU':'FLORIDA INTERNATIONAL','PITT':'PITTSBURGH','UCONN':'CONNECTICUT','PENN ST':'PENN STATE','MISSISSIPPI ST':'MISSISSIPPI STATE','SACRAMENTO ST':'SACRAMENTO STATE','JACKSONVILLE ST':'JACKSONVILLE STATE','GEORGIA ST':'GEORGIA STATE','FRESNO ST':'FRESNO STATE','HAWAII':'HAWAI’I','NEW MEXICO ST':'NEW MEXICO STATE','UTAH ST':'UTAH STATE','TEXAS ST':'TEXAS STATE','UCF':'CENTRAL FLORIDA','UAB':'UAB','UCF':'UCF','UCLA':'UCLA','USC':'USC'
 };
@@ -278,12 +278,20 @@ function renderBonus(){
     $('bonusAlive').textContent=`${aliveIds.size} alive`;
     $('bonusContext').textContent='Week 11 · Final · max favorite 8 points · 62 survivors';
     $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${e.bonus?.team?esc(e.bonus.team):'No bonus pick recorded'}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
-  }else if(week===14){
-    const eligibleIds=new Set(DATA.week14BonusEligibleIds||[]);
+  }else if(week===15){
+    const eligibleIds=new Set(DATA.week15BonusEligibleIds||[]);
     const arr=(DATA.entries||[]).filter(e=>eligibleIds.has(e.id)).sort((a,b)=>a.id-b.id);
     $('bonusAlive').textContent=`${arr.length} eligible`;
-    $('bonusContext').textContent='Week 14 · Current · max favorite 5 points · 40 survivors';
+    $('bonusContext').textContent=`Week 15 · Current · max favorite ${DATA.bonusMax} points · ${arr.length} survivors`;
     $('bonusList').innerHTML=arr.map(e=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">Bonus pick not loaded</div></div></div><div class="alive">ELIGIBLE</div></div>`).join('');
+  }else if(week===14){
+    const h=DATA.history?.[14];
+    const eligibleIds=new Set(h?.bonusEligibleIdsEnteringWeek||[]);
+    const aliveIds=new Set(h?.bonusAliveIdsAfterWeek||[]);
+    const arr=(h?.entries||[]).filter(e=>eligibleIds.has(e.id)).map(e=>({e,s:aliveIds.has(e.id)?'alive':'eliminated'})).sort((a,b)=>a.e.id-b.e.id);
+    $('bonusAlive').textContent=`${aliveIds.size} alive`;
+    $('bonusContext').textContent=`Week 14 · Final · max favorite ${h?.bonusMax??5} points · ${aliveIds.size} survivors`;
+    $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${esc(e.bonus?.team||'No bonus pick recorded')}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
   }else if(week===13){
     const h=DATA.history?.[13];
     const eligibleIds=new Set(h?.bonusEligibleIdsEnteringWeek||[]);

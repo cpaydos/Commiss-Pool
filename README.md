@@ -1,8 +1,11 @@
-COMMISS POOL — WEEK 9 LINES-LOADED BUILD
-Active week: 9
-Games: 72 total (15 NFL, 57 NCAA)
+COMMISS POOL — WEEK 15 LINES-LOADED BUILD
+
+Active week: 15
+Games: 24 total (16 NFL, 8 NCAA)
 Entries: 136
-Week 9 picks not loaded yet.
-Bonus picks paused for Week 9; returns Week 10.
-Weeks 1–7 history preserved; Week 8 results frozen and archived. Week 8 4–0 winners receive $147 each ($2,499 total; $1 undistributed); SLIME PIGS receives and is credited with the $3,000 first-half survivor award.
-See README_WEEK8_FROZEN_HISTORY.md and README_WEEK9_BUILD.md for verification details.
+Week 15 picks not loaded yet.
+Bonus max: 4; 25 bonus-eligible entries carried forward from Week 14.
+Week 14 results and standings are frozen in history. Weeks 1–13 and all prior payout records are preserved.
+
+See README_WEEK14_CLOSE.md for the Week 14 reconciliation and payout record.
+See README_WEEK15_BUILD.md for Week 15 line, home-team, and validation details.
