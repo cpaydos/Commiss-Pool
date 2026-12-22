@@ -278,11 +278,11 @@ function renderBonus(){
     $('bonusAlive').textContent=`${aliveIds.size} alive`;
     $('bonusContext').textContent='Week 11 · Final · max favorite 8 points · 62 survivors';
     $('bonusList').innerHTML=arr.map(({e,s})=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">${e.bonus?.team?esc(e.bonus.team):'No bonus pick recorded'}</div></div></div><div class="${s==='eliminated'?'eliminated':'alive'}">${s==='eliminated'?'OUT':'ALIVE'}</div></div>`).join('');
-  }else if(week===15){
-    const eligibleIds=new Set(DATA.week15BonusEligibleIds||[]);
+  }else if(week>=15){
+    const eligibleIds=new Set(DATA[`week${week}BonusEligibleIds`]||[]);
     const arr=(DATA.entries||[]).filter(e=>eligibleIds.has(e.id)).sort((a,b)=>a.id-b.id);
     $('bonusAlive').textContent=`${arr.length} eligible`;
-    $('bonusContext').textContent=`Week 15 · Current · max favorite ${DATA.bonusMax} points · ${arr.length} survivors`;
+    $('bonusContext').textContent=`Week ${week} · Current · max favorite ${DATA.bonusMax} points · ${arr.length} survivors`;
     $('bonusList').innerHTML=arr.map(e=>`<div class="bonus-row"><div>${starButton(e)}<div class="bonus-copy"><div class="bonus-name">${esc(e.name)}</div><div class="bonus-pick">Bonus pick not loaded</div></div></div><div class="alive">ELIGIBLE</div></div>`).join('');
   }else if(week===14){
     const h=DATA.history?.[14];
