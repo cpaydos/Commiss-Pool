@@ -24,3 +24,8 @@ Bonus max: 3; 15 bonus-eligible entries carried forward from Week 15
 - 136 entries retained; 0 regular picks; 0 bonus picks loaded.
 - 15 Week 16 bonus-eligible IDs.
 - No picks have been loaded; upload Week 16 picks when ready.
+
+## UI correction
+- Updated the app header and default Bonus/Payout selectors to Week 16.
+- Updated the displayed bonus maximum to 3 and initial game counter denominator to 25.
+- The Week 16 bonus view uses the 15 IDs carried forward from the Week 15 final survivor list.
