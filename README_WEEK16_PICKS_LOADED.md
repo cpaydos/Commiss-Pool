@@ -1,10 +1,23 @@
-# COMMISS POOL — WEEK 16 PICKS LOADED
+# Week 16 Picks Loaded — Commissioner Revised Excel Master
 
-- Master source: Week 16 Picks.pdf. Entry names matched to permanent pool IDs; PDF row numbers were not used as IDs.
-- 25 games (16 NFL, 9 NCAA); bonus max 3.
-- 136 of 136 entries matched; 536 regular picks loaded.
-- 15 bonus selections loaded; 15 bonus-eligible entries carried forward from Week 15.
-- No-pick entries: MARCH MADNESS, SLOPPY STEAKS.
-- Unresolved pick mappings: 0.
+- Active week: 16
+- Master record: `Week 16 Picks.xlsx`
+- All 136 entries matched to their permanent pool IDs by entry name (not spreadsheet row number).
+- 536 regular picks loaded across 134 entries.
+- 15 bonus picks loaded for the 15 Week 16 eligible teams.
+- Bonus max: 3.
+- No-pick entries: permanent IDs 85 (MARCH MADNESS) and 111 (SLOPPY STEAKS).
+- All 25 games retained: 16 NFL and 9 NCAA.
+- NCAA pool home-side designations remain as commissioner supplied.
 
-- Week 15 payout history repair: app now treats Week 16 as current and Week 15 as locked/final; historical score map includes Weeks 14–15. Week 15's existing frozen record and $625-per-winner payout are preserved.
+## Sorting repair
+
+The prior import had picks shifted among entries in the lower portion of the sheet. This build reconstructs every entry's four picks and bonus selection from the revised Excel sheet, matching by entry name to the existing permanent pool ID. No permanent IDs were renumbered.
+
+## Bonus verification
+
+All 15 bonus selections match the Week 16 eligible ID list. POINT SPREAD CRUSHERS (permanent ID 101) has PATRIOTS as its bonus selection.
+
+## Historical preservation
+
+Week 15 remains Final with four 4–0 winners paid $625 each ($2,500 total). Earlier history, payouts, app fixes, and Week 16 game mappings are preserved.
