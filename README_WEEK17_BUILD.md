@@ -18,7 +18,10 @@
 - Games: 27 total (16 NFL, 11 NCAA).
 - Bonus maximum: 2.
 - Bonus eligible carry-forward: 9 verified Week 16 survivors — IDs 21, 24, 55, 76, 103, 109, 110, 112, 119.
-- Week 17 picks are not loaded: 0 regular picks, 0 bonus picks. All 136 entries and permanent IDs retained.
+- Week 17 picks loaded from `Week 17 Picks.xlsx`: 136 entries matched by normalized entry name to permanent IDs; 134 entries submitted four picks (536 regular picks), 2 entries blank (IDs 11 BARTLES & JAMES and 94 ONE PUTT 55).
+- Bonus picks: 9 of 9 eligible entries; all bonus selections map to the verified Week 16 survivor IDs. Bonus maximum: 2.
+- Workbook row numbers are not permanent IDs after removed ID 104; entries were matched by name so permanent IDs remain intact.
+- All 136 entries and permanent IDs retained.
 - NFL home team: capitalized team in Week 17 Lines PDF. First-listed team retains the spread/favorite value.
 - NCAA pool home side: bottom/right team in ESPN matchup display; stored as pool home side.
 
@@ -47,3 +50,11 @@
 - Week 16 close sources: Commiss-Pool-Week16-SCORE-EXPORT.json, Week 16 Scores.pdf, Week 16 Standings.pdf.
 - Week 17 lines source: Week 17 Lines.pdf.
 - No Week 17 Picks file was imported.
+
+## Week 17 picks import validation
+- Source: `Week 17 Picks.xlsx` (sheet `2025 Entries`).
+- 136/136 entry names matched uniquely to existing app entries.
+- 536 regular picks loaded; all mapped to a valid Week 17 game and spread/total selection.
+- 9/9 bonus picks loaded for eligible IDs 21, 24, 55, 76, 103, 109, 110, 112, 119.
+- No unresolved pick mappings. Repeated games within an entry are retained when one pick is a spread and another is a total.
+- Blank entries: BARTLES & JAMES (ID 11), ONE PUTT 55 (ID 94); no regular or bonus picks supplied.
